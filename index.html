@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-JhgDNpFWae74B6MjJCx8v4w5DQmTrFGHqB1uhO8lNH8='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Iz+dgw4wMiYLuKezE51Ds9wJ5+h2ANwcjW/Gl9xDduY='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>多城自由定制旅行手册 · 选城市日期→高铁/飞机→酒店→预算</title>
 <style>
 :root{--ink:#162e34;--dim:#52676d;--line:#d6e2de;--sea:#006755;--mint:#e3f6ee;--red:#b52b2e;--warn:#9a5b00;--card:#ffffff;--wash:#f3f6f3}
@@ -94,6 +94,7 @@ th,td{padding:9px 8px;border-bottom:1px solid #e7eeec;text-align:left;vertical-a
 th{color:var(--dim);font-size:13px}
 .tableWrap{overflow-x:auto}
 .miniInput{width:92px!important}
+.selectedRow{background:#eaf8f1}
 .checkItem{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f0;cursor:pointer}
 .checkItem:last-child{border-bottom:0}
 .doneText{text-decoration:line-through;color:var(--dim)}
@@ -1062,12 +1063,51 @@ function renderStep3(C){
 function renderStep4(C){
   const total = Math.max(C.grand, 1);
   const segs = [
-    {name: '往返大交通', val: C.transportTotal, color: '#0b7285'},
-    {name: `${C.nights.length}晚酒店`, val: C.hotelTotal, color: '#006755'},
-    {name: '大致吃喝', val: C.foodTotal, color: '#e67700'},
-    {name: '市内交通/门票', val: C.localTotal + C.ticketTotal, color: '#6c757d'},
-    {name: `备用金(${S.bufferPct}%)`, val: C.buffer, color: '#c92a2a'}
+    {name: '往返大交通', val: C.transportTotal, color: '#0b7285', formula: `去程 ¥${C.outUnit} + 返程 ¥${C.inUnit} × ${C.people}人${C.taxOnlyTotal>0 ? `（含机建燃油 ${fmt(C.taxOnlyTotal)}）` : '（0机建燃油）'}`},
+    {name: `酒店住宿（${C.nights.length}晚）`, val: C.hotelTotal, color: '#006755', formula: `${C.hotel.name} · ${C.nights.length}晚 × 1间`},
+    {name: '大致吃喝', val: C.foodTotal, color: '#e67700', formula: `¥${S.food}/人/天 × ${C.people}人 × ${C.playDays}天`},
+    {name: '市内交通', val: C.localTotal, color: '#5f3dc4', formula: `¥${S.localPerDay}/人/天 × ${C.people}人 × ${C.playDays}天`},
+    {name: '景点门票/体验', val: C.ticketTotal, color: '#2b8a3e', formula: `¥${S.ticketPerPerson}/人 × ${C.people}人`},
+    {name: `应急备用金（${S.bufferPct}%）`, val: C.buffer, color: '#c92a2a', formula: `基础小计 ${fmt(C.subtotal)} × ${S.bufferPct}%`}
   ];
+  const catRows = segs.map(g => {
+    const dot = el('span', 'dot'); dot.style.background = g.color;
+    const per = Math.round((g.val / C.people) * 100) / 100;
+    const pct = (g.val * 100 / total).toFixed(1) + '%';
+    return el('tr', '',
+      el('td', '', dot, el('strong', '', g.name)),
+      el('td', '', el('strong', '', fmt(g.val))),
+      el('td', '', fmt(per)),
+      el('td', '', el('span', 'badge', pct)),
+      el('td', '', el('span', 'dim', g.formula))
+    );
+  });
+  catRows.push(
+    el('tr', '',
+      el('td', '', el('strong', '', '基础实付小计（不含备用金）')),
+      el('td', '', el('strong', '', fmt(C.subtotal))),
+      el('td', '', fmt(Math.round((C.subtotal / C.people) * 100) / 100)),
+      el('td', '', el('span', 'badge info', (C.subtotal * 100 / total).toFixed(1) + '%')),
+      el('td', '', el('span', 'dim', '交通 + 酒店 + 吃喝 + 市内交通 + 门票'))
+    ),
+    el('tr', 'selectedRow',
+      el('td', '', el('strong', '', '预估总花销（含备用金）')),
+      el('td', '', el('strong', '', fmt(C.grand))),
+      el('td', '', el('strong', '', fmt(C.perPerson))),
+      el('td', '', el('span', 'badge good', '100%')),
+      el('td', '', el('span', 'dim', C.diffCap > 0 ? `较预算 ¥${S.cap} 超出 ${fmt(C.diffCap)}` : `较预算 ¥${S.cap} 结余 ${fmt(-C.diffCap)}`))
+    )
+  );
+  const categoryBreakdownBlock = el('div', 'subcard stack',
+    el('div', 'spread',
+      el('h3', '', '📋 各类型花销分类统计（按项目拆分）'),
+      el('span', 'dim', `${C.people} 人同行 · ${C.playDays} 天 ${C.nights.length} 晚`)
+    ),
+    el('div', 'tableWrap', el('table', '',
+      el('thead', '', el('tr', '', el('th','','花销类型'), el('th','','全员合计'), el('th','','人均分摊'), el('th','','占比'), el('th','','明细与计算方式'))),
+      el('tbody', '', ...catRows)
+    ))
+  );
   const bar = el('div', 'bar', ...segs.map(g => {
     const sp = el('span'); sp.style.width = (g.val*100/total).toFixed(2)+'%'; sp.style.background = g.color; return sp;
   }));
@@ -1199,6 +1239,7 @@ function renderStep4(C){
         el('div', 'stat ' + (C.diffCap > 0 ? 'over' : 'ok'), el('small', 'dim', C.diffCap > 0 ? `较¥${S.cap}多花` : `较¥${S.cap}结余`), el('b', '', C.diffCap > 0 ? '+' + fmt(C.diffCap) : fmt(-C.diffCap)))
       ),
       bar, legend,
+      categoryBreakdownBlock,
       el('div', 'tableWrap', el('table', '',
         el('thead', '', el('tr', '', el('th','','方向'), el('th','','日期与班次'), el('th','','起降时刻与站名'), el('th','','税费'), el('th','','单人实付(元)'), el('th','',`${C.people}人小计`))),
         el('tbody', '', ...tRows)
