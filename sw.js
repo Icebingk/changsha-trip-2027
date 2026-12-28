@@ -1,5 +1,5 @@
-const CACHE_NAME = 'changsha-trip-2027-v7';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE_NAME = 'changsha-trip-2027-v8';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg', './data/meta.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -23,8 +23,10 @@ self.addEventListener('fetch', event => {
   event.respondWith(
     fetch(req)
       .then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
+        }
         return res;
       })
       .catch(() => caches.match(req).then(cached => cached || caches.match('./index.html')))

@@ -1,0 +1,63 @@
+name: Refresh 12306 Travel Data
+
+on:
+  workflow_dispatch:
+    inputs:
+      routes:
+        description: "Routes to refresh (comma-separated, e.g. CAN-CSX,CAN-KWL,CAN-SWA,CAN-XMN)"
+        required: false
+        default: "CAN-CSX,CAN-KWL,CAN-SWA,CAN-XMN"
+      out_date:
+        description: "Optional extra outbound date (YYYY-MM-DD)"
+        required: false
+        default: ""
+      in_date:
+        description: "Optional extra inbound date (YYYY-MM-DD)"
+        required: false
+        default: ""
+  schedule:
+    # 08:00 and 20:00 Beijing Time (UTC+8)
+    - cron: "0 0,12 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-12306-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Refresh 12306 route snapshots
+        env:
+          INPUT_ROUTES: ${{ github.event.inputs.routes }}
+          INPUT_OUT_DATE: ${{ github.event.inputs.out_date }}
+          INPUT_IN_DATE: ${{ github.event.inputs.in_date }}
+        run: |
+          ARGS=()
+          if [ -n "$INPUT_ROUTES" ]; then ARGS+=(--routes "$INPUT_ROUTES"); fi
+          if [ -n "$INPUT_OUT_DATE" ]; then ARGS+=(--out-date "$INPUT_OUT_DATE"); fi
+          if [ -n "$INPUT_IN_DATE" ]; then ARGS+=(--in-date "$INPUT_IN_DATE"); fi
+          python scripts/update_data.py "${ARGS[@]}"
+
+      - name: Commit and push updated snapshots
+        run: |
+          if [ -n "$(git status --porcelain data/)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/
+            git commit -m "chore(data): refresh 12306 route snapshots"
+            git push
+          else
+            echo "No data changes to commit."
+          fi
