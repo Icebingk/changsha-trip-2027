@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b4f45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="长沙旅行手册">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-H10NaRIIB1gYRyn/uWteY1+P7JvY2LG7CQvy6YlXo1o='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>广州 ⇄ 长沙 · 2027元旦分步定制旅行手册</title>
+<style>
+:root{--ink:#162e34;--dim:#52676d;--line:#d6e2de;--sea:#006755;--sea2:#0c5247;--mint:#e3f6ee;--red:#b52b2e;--warn:#9a5b00;--card:#ffffff;--wash:#f3f6f3}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wash);color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.wrap{width:min(1120px,94%);margin:0 auto;padding:12px 0 56px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(21px,2.8vw,30px);line-height:1.3}
+h2{font-size:19px;line-height:1.35}
+h3{font-size:15.5px}
+.dim{color:var(--dim);font-size:13.5px}
+.stack{display:grid;gap:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+button,input,select,a.btn{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;font-weight:600;border-radius:11px;border:1px solid #c5d7d1;background:#fff;padding:9px 14px;min-height:42px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:all .15s}
+button:hover,a.btn:hover{border-color:var(--sea);background:#eaf7f1;color:var(--sea)}
+button.primary{background:var(--sea);border-color:var(--sea);color:#fff}
+button.primary:hover{background:#005244;color:#fff}
+button.chip{min-height:34px;padding:5px 12px;border-radius:999px;font-size:13px}
+button.chip.active{background:var(--sea);color:#fff;border-color:var(--sea)}
+input[type=number]{border:1px solid #c5d7d1;border-radius:9px;padding:6px 10px;min-height:36px;width:100%}
+input[type=range]{width:100%;accent-color:var(--sea)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--sea);flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.topbar{background:linear-gradient(135deg,#0b4f45,#136a5b);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 8px 24px rgba(10,55,48,.12)}
+.topbar .dim{color:#c9ebe1}
+.topbar button{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.38)}
+.topbar button:hover{background:#fff;color:var(--sea);border-color:#fff}
+.topbar button.shareBtn{background:#e4f7ee;color:#085948;border-color:#a8dfc6}
+.topbar button.shareBtn:hover{background:#fff;color:#005244}
+.pillBar{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pill{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:4px 12px;font-size:13px}
+.pill.ok{background:#dff6eb;color:#085948;border-color:#a8dfc6;font-weight:700}
+.pill.over{background:#fde8e8;color:var(--red);border-color:#f5b8b8;font-weight:700}
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stepBtn{flex-direction:column;align-items:flex-start;padding:10px 12px;text-align:left;background:#fff;border:1.5px solid var(--line)}
+.stepBtn .num{font-size:12px;color:var(--dim);font-weight:600}
+.stepBtn .ttl{font-size:14px;font-weight:700}
+.stepBtn.current{border-color:var(--sea);background:#edf9f3;color:var(--sea)}
+.stepBtn.current .num{color:var(--sea)}
+.stepBtn.done{border-color:#9dd6c2;background:#f7fcf9}
+.pickCard{border:1.5px solid var(--line);border-radius:14px;padding:13px;background:#fff;cursor:pointer;text-align:left;display:grid;gap:6px;transition:all .15s}
+.pickCard:hover{border-color:var(--sea);background:#f6fcf9}
+.pickCard.selected{border:2px solid var(--sea);background:#eaf8f1;box-shadow:0 4px 14px rgba(0,103,85,.12)}
+.pickCard.disabled{opacity:.42;cursor:not-allowed;pointer-events:none}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;background:#eef3f1;color:var(--ink)}
+.badge.good{background:#dff5ea;color:#08604d}
+.badge.warn{background:#fff3d6;color:var(--warn)}
+.badge.info{background:#e3f1fc;color:#0b568a}
+.badge.bad{background:#fde8e8;color:var(--red)}
+.stat{background:#f7faf9;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:22px;margin-top:2px;color:var(--ink)}
+.stat.ok{background:#e5f7ee;border-color:#a8dfc6}
+.stat.ok b{color:#085948}
+.stat.over{background:#fde8e8;border-color:#f5b8b8}
+.stat.over b{color:var(--red)}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:#e8efed;margin:10px 0}
+.bar span{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.dayCard{border-left:4px solid var(--sea)}
+.timelineRow{display:grid;grid-template-columns:78px 1fr;gap:10px;padding:10px 0;border-top:1px dashed #e2eae7}
+.timelineRow:first-child{border-top:0}
+.rainBox{background:#f1f8f5;border:1px solid #cde7db;border-radius:10px;padding:10px 12px;font-size:13.5px}
+.alertBox{background:#fff9eb;border:1px solid #f0d799;border-radius:12px;padding:12px 14px;font-size:13.5px}
+.shareBanner{background:#e6f7ef;border:1px solid #9dd6c2;color:#085948;border-radius:12px;padding:10px 14px;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid #e7eeec;text-align:left;vertical-align:middle}
+th{color:var(--dim);font-size:13px}
+.tableWrap{overflow-x:auto}
+.miniInput{width:92px!important}
+.checkItem{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-bottom:1px solid #edf2f0;cursor:pointer}
+.checkItem:last-child{border-bottom:0}
+.doneText{text-decoration:line-through;color:var(--dim)}
+.navFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-top:8px;border-top:1px solid #e7eeec;margin-top:6px;flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0d3b34;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.22);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media(max-width:780px){
+  .stepper{grid-template-columns:repeat(2,1fr)}
+  .grid2,.grid4{grid-template-columns:1fr}
+  .grid4.compact{grid-template-columns:repeat(2,1fr)}
+  .timelineRow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap stack">
+  <header class="topbar">
+    <div class="spread">
+      <div>
+        <div class="dim" id="onlineBadge">广州 ⇄ 长沙 · 2027元旦在线定制向导 · 正在获取长沙实时天气…</div>
+        <h1>4 步定制你的专属长沙行程与预算</h1>
+      </div>
+      <div class="row">
+        <button type="button" class="chip shareBtn" id="btnShare">🔗 复制分享链接</button>
+        <button type="button" class="chip" id="btnWeather">↻ 刷新天气</button>
+        <button type="button" class="chip" id="btnReset">重置</button>
+      </div>
+    </div>
+    <div class="pillBar" id="liveSummary"></div>
+  </header>
+
+  <div class="shareBanner" id="shareBanner" hidden></div>
+
+  <nav class="stepper" id="stepper"></nav>
+
+  <main id="stage" class="stack"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="application/json" id="wizardData">{"weather":{"2026-12-29":{"short":"12/29","week":"周二","label":"12月29日 周二","temp":"5–14℃","desc":"多云微凉","tone":"good","nightType":"平日低价","rateFactor":1.0},"2026-12-30":{"short":"12/30","week":"周三","label":"12月30日 周三","temp":"4–15℃","desc":"多云最暖 · 夜间小雨","tone":"good","nightType":"平日低价","rateFactor":1.05},"2026-12-31":{"short":"12/31","week":"周四·跨年","label":"12月31日 周四（跨年夜）","temp":"3–13℃","desc":"多云 · 北风阵风6–7级","tone":"warn","nightType":"跨年夜溢价","rateFactor":2.0},"2027-01-01":{"short":"1/1","week":"周五·元旦","label":"1月1日 周五（元旦）","temp":"2–8℃","desc":"阴天有小雨 · 湿冷","tone":"info","nightType":"元旦假日","rateFactor":1.65},"2027-01-02":{"short":"1/2","week":"周六","label":"1月2日 周六","temp":"1–7℃","desc":"上午雨夹雪 · 下午转阴","tone":"warn","nightType":"假日次晚","rateFactor":1.25},"2027-01-03":{"short":"1/3","week":"周日","label":"1月3日 周日","temp":"2–10℃","desc":"阴转多云 · 逐步放晴","tone":"good","nightType":"节后回落","rateFactor":1.05},"2027-01-04":{"short":"1/4","week":"周一","label":"1月4日 周一","temp":"3–12℃","desc":"多云转晴","tone":"good","nightType":"平日低价","rateFactor":0.95}},"outbound":{"2026-12-29":[{"id":"1229-G6130","mode":"高铁","code":"G6130","dep":"19:20","arr":"21:53","dur":"2h33m","from":"广州南","to":"长沙南","base":314,"tax":0,"evening":true,"tag":"推荐 · 下班即走","note":"0机建燃油，抵长直接睡觉，完全不占第二天白天"},{"id":"1229-G6020","mode":"高铁","code":"G6020","dep":"19:03","arr":"21:57","dur":"2h54m","from":"广州南","to":"长沙南","base":314,"tax":0,"evening":true,"tag":"晚班备选","note":"0机建燃油，经停略多"},{"id":"1229-CZ6043","mode":"飞机","code":"CZ6043","dep":"21:00","arr":"22:20","dur":"1h20m","from":"白云T2","to":"黄花T2","base":380,"tax":130,"evening":true,"tag":"晚班直飞","note":"裸票¥380 + 机建¥50 + 燃油¥80 = ¥510/人"},{"id":"1229-CZ5592","mode":"飞机","code":"CZ5592","dep":"22:50","arr":"00:10+1","dur":"1h20m","from":"白云T2","to":"黄花T2","base":350,"tax":130,"evening":true,"tag":"跨夜红眼","note":"含税¥480，但凌晨落地无地铁需深夜打车约¥80"}],"2026-12-30":[{"id":"1230-G1534","mode":"高铁","code":"G1534","dep":"09:22","arr":"12:04","dur":"2h42m","from":"广州南","to":"长沙南","base":339,"tax":0,"evening":false,"tag":"推荐 · 午抵开玩","note":"0机建燃油，上午从容出发，12:04到长沙南"},{"id":"1230-G6130","mode":"高铁","code":"G6130","dep":"19:20","arr":"21:53","dur":"2h33m","from":"广州南","to":"长沙南","base":314,"tax":0,"evening":true,"tag":"晚班高铁","note":"周三晚下班出发，31日早上精力满满开玩"},{"id":"1230-CZ3380","mode":"飞机","code":"CZ3380","dep":"09:30","arr":"10:55","dur":"1h25m","from":"白云T2","to":"黄花T2","base":480,"tax":130,"evening":false,"tag":"早班直飞","note":"裸票¥480 + 机建燃油¥130 = ¥610/人"},{"id":"1230-CZ3388","mode":"飞机","code":"CZ3388","dep":"15:05","arr":"16:25","dur":"1h20m","from":"白云T2","to":"黄花T2","base":480,"tax":130,"evening":false,"tag":"下午直飞","note":"裸票¥480 + 机建燃油¥130 = ¥610/人"}],"2026-12-31":[{"id":"1231-G1534","mode":"高铁","code":"G1534","dep":"09:22","arr":"12:04","dur":"2h42m","from":"广州南","to":"长沙南","base":339,"tax":0,"evening":false,"tag":"只请31日一天假","note":"午抵长沙直接逛老街吃跨年大餐，0税费"},{"id":"1231-G6130","mode":"高铁","code":"G6130","dep":"19:20","arr":"21:53","dur":"2h33m","from":"广州南","to":"长沙南","base":314,"tax":0,"evening":true,"tag":"完全不请假","note":"31日下班走，元旦早上直接开玩"},{"id":"1231-CZ3380","mode":"飞机","code":"CZ3380","dep":"09:30","arr":"10:55","dur":"1h25m","from":"白云T2","to":"黄花T2","base":520,"tax":130,"evening":false,"tag":"跨年早飞","note":"裸票¥520 + 机建燃油¥130 = ¥650/人"},{"id":"1231-CZ6043","mode":"飞机","code":"CZ6043","dep":"21:00","arr":"22:20","dur":"1h20m","from":"白云T2","to":"黄花T2","base":480,"tax":130,"evening":true,"tag":"不请假晚飞","note":"裸票¥480 + 机建燃油¥130 = ¥610/人"}],"2027-01-01":[{"id":"0101-G1534","mode":"高铁","code":"G1534","dep":"09:22","arr":"12:04","dur":"2h42m","from":"广州南","to":"长沙南","base":339,"tax":0,"evening":false,"tag":"元旦出发","note":"0机建燃油，不请假"},{"id":"0101-CZ3388","mode":"飞机","code":"CZ3388","dep":"15:05","arr":"16:25","dur":"1h20m","from":"白云T2","to":"黄花T2","base":450,"tax":130,"evening":false,"tag":"下午直飞","note":"裸票¥450 + 机建燃油¥130 = ¥580/人"}],"2027-01-02":[{"id":"0102-G1534","mode":"高铁","code":"G1534","dep":"09:22","arr":"12:04","dur":"2h42m","from":"广州南","to":"长沙南","base":339,"tax":0,"evening":false,"tag":"错峰高铁","note":"0机建燃油，避开跨年高峰"},{"id":"0102-CZ3388","mode":"飞机","code":"CZ3388","dep":"15:05","arr":"16:25","dur":"1h20m","from":"白云T2","to":"黄花T2","base":410,"tax":130,"evening":false,"tag":"同程12.28查价","note":"裸票¥410 + 机建燃油¥130 = ¥540/人"}]},"inbound":{"2027-01-01":[{"id":"0101-G3785","mode":"高铁","code":"G3785","dep":"17:30","arr":"19:58","dur":"2h28m","from":"长沙南","to":"广州南","base":320,"tax":0,"tag":"推荐 · 最快不晚归","note":"2h28m直达，0税费，1.2–3在家休两天"},{"id":"0101-G6117","mode":"高铁","code":"G6117","dep":"17:54","arr":"20:36","dur":"2h42m","from":"长沙南","to":"广州南","base":320,"tax":0,"tag":"傍晚备选","note":"0机建燃油"},{"id":"0101-G1135","mode":"高铁","code":"G1135","dep":"19:59","arr":"22:45","dur":"2h46m","from":"长沙南","to":"广州南","base":314,"tax":0,"tag":"逛完博物院晚场","note":"1.1湖南博物院延时至20:00，可多玩2小时再走"},{"id":"0101-CZ5591","mode":"飞机","code":"CZ5591","dep":"18:00","arr":"19:40","dur":"1h40m","from":"黄花T2","to":"白云T2","base":420,"tax":130,"tag":"傍晚直飞","note":"裸票¥420 + 机建燃油¥130 = ¥550/人"}],"2027-01-02":[{"id":"0102-G3785","mode":"高铁","code":"G3785","dep":"17:30","arr":"19:58","dur":"2h28m","from":"长沙南","to":"广州南","base":320,"tax":0,"tag":"推荐 · 避开1.3高峰","note":"周六晚抵穗，周日休一天"},{"id":"0102-G6117","mode":"高铁","code":"G6117","dep":"17:54","arr":"20:36","dur":"2h42m","from":"长沙南","to":"广州南","base":320,"tax":0,"tag":"傍晚备选","note":"0机建燃油"},{"id":"0102-G1135","mode":"高铁","code":"G1135","dep":"19:59","arr":"22:45","dur":"2h46m","from":"长沙南","to":"广州南","base":314,"tax":0,"tag":"晚饭后返穗","note":"0机建燃油"},{"id":"0102-CZ5591","mode":"飞机","code":"CZ5591","dep":"18:00","arr":"19:40","dur":"1h40m","from":"黄花T2","to":"白云T2","base":460,"tax":130,"tag":"傍晚直飞","note":"裸票¥460 + 机建燃油¥130 = ¥590/人"}],"2027-01-03":[{"id":"0103-G3785","mode":"高铁","code":"G3785","dep":"17:30","arr":"19:58","dur":"2h28m","from":"长沙南","to":"广州南","base":339,"tax":0,"tag":"返程高峰尽早抢","note":"0机建燃油，1.3票源紧俏"},{"id":"0103-G1135","mode":"高铁","code":"G1135","dep":"19:59","arr":"22:45","dur":"2h46m","from":"长沙南","to":"广州南","base":339,"tax":0,"tag":"晚班返程","note":"次日周一上班会稍累"},{"id":"0103-CZ5591","mode":"飞机","code":"CZ5591","dep":"18:00","arr":"19:40","dur":"1h40m","from":"黄花T2","to":"白云T2","base":620,"tax":130,"tag":"高峰贵票","note":"裸票¥620 + 机建燃油¥130 = ¥750/人"}],"2027-01-04":[{"id":"0104-G3785","mode":"高铁","code":"G3785","dep":"17:30","arr":"19:58","dur":"2h28m","from":"长沙南","to":"广州南","base":320,"tax":0,"tag":"周一错峰","note":"余票宽裕，0税费"},{"id":"0104-CZ5591","mode":"飞机","code":"CZ5591","dep":"18:00","arr":"19:40","dur":"1h40m","from":"黄花T2","to":"白云T2","base":410,"tax":130,"tag":"同程12.28查价","note":"裸票¥410 + 机建燃油¥130 = ¥540/人"}]},"hotels":[{"id":"hanting-yingbin","name":"汉庭长沙五一大道迎宾路地铁站酒店","area":"迎宾路口 · 五一大道323号","metro":"地铁2号线 / 6号线换乘（步行约300m）","phone":"0731-85421155","badge":"综合首选 · 交通王","baseRate":225,"pros":"2号线直达高铁南站、五一广场、橘子洲；6号线直达黄花机场与湖南博物院，去哪都不用反复转车。","breakfast":"默认不含早（楼下吃热长沙米粉更爽）"},{"id":"wanjiali-chain","name":"万家丽广场 / 人民东路地铁口连锁（如家/全季/亚朵）","area":"万家丽广场片区 · 地铁2/5号线","metro":"地铁2号线往东4站（12分钟直达五一广场）","phone":"携程/美团按门店实时查","badge":"跨年夜最省钱","baseRate":200,"pros":"离五一核心区稍远几站，跨年夜溢价温和得多（通常比核心区便宜 ¥200–350/晚），且地铁直达高铁站与橘子洲。","breakfast":"部分门店含双早，订前核对"},{"id":"houjiatang-chain","name":"侯家塘 / 东塘地铁口精选酒店","area":"侯家塘商圈 · 地铁1/3号线","metro":"地铁1号线直达南门口/五一广场，3号线直达洋湖艺术馆","phone":"携程/美团按门店实时查","badge":"逛吃南门口超近","baseRate":215,"pros":"步行或1站地铁即达冬瓜山夜市、南门口美食区，去谢子龙影像艺术馆也很顺路。","breakfast":"默认不含早"},{"id":"wuyi-core","name":"五一广场 / 国金中心步行可达酒店（如汉庭国金店等）","area":"五一商圈核心 · 蔡锷中路 / 解放西路周边","metro":"地铁1/2号线五一广场站（下楼即商圈）","phone":"携程/华住按门店实时查","badge":"核心地段 · 跨年夜贵","baseRate":300,"pros":"下楼就能逛 IFS、太平老街、坡子街，累了随时回房放东西；但 12.31 跨年夜涨幅最大（常冲至 ¥600–900+）。","breakfast":"视房型定，跨年夜建议尽早锁可免费取消房"}],"dayPlans":{"2026-12-30":{"theme":"岳麓山 + 橘子洲户外核心线（趁三天最暖晴好全拿下）","rain":"若夜间小雨提前落下，晚餐无缝改为五一商圈室内湘菜馆（费大厨/笨萝卜/鲁哥饭店）。","blocks":[{"time":"09:30","title":"岳麓山南门 → 爱晚亭轻徒步","detail":"4–15℃晴暖好天气！慢走90分钟打卡爱晚亭，岳麓书院看外观（入内另购票）。","transport":"2号线至溁湾镇换4号线至湖南大学站","tag":"山景"},{"time":"12:30","title":"麓山南路 / 大学城地道湘菜午饭","detail":"小炒黄牛肉、盖码饭、天马牛肉饼，人均¥50–65。","transport":"南门步行可达","tag":"午饭"},{"time":"14:30","title":"橘子洲景区 → 青年艺术雕塑看江景日落","detail":"凭公众号预约码入园，坐观光小火车（预留双人¥80）直达洲头，避开跨年夜限流。","transport":"4号线转2号线直达橘子洲站","tag":"江景"},{"time":"18:30","title":"南门口 \u0026 冬瓜山夜市宵夜局","detail":"臭豆腐、糖油粑粑、紫苏桃子姜、冬瓜山肉肠，趁夜间转雨前早回酒店。","transport":"2号线转1号线至南门口站","tag":"晚餐"}]},"2026-12-31":{"theme":"潮宗街老巷 + 五一商圈 + 跨年硬菜大餐（大风天避风玩）","rain":"阵风6–7级体感冷，随时转入 IFS 国金中心或超级文和友全室内避风拍照吃小吃。","blocks":[{"time":"09:30","title":"潮宗街历史街区 \u0026 独立咖啡","detail":"穿防风厚外套戴围巾！逛老麻石路、十二时辰书店和复古咖啡馆。","transport":"1号线培元桥站步行8分钟","tag":"街巷"},{"time":"12:15","title":"正宗湘菜正餐（提前手机取号）","detail":"辣椒炒肉、小炒黄牛肉、擂辣椒皮蛋；网红店排队超25分钟果断换本地口碑馆。","transport":"五一商圈步行串联","tag":"午饭"},{"time":"14:30","title":"IFS 国金中心 → 太平老街 → 坡子街","detail":"喝茶颜悦色、打卡 KAWS，冷了走商场室内连廊，留肚子给跨年大餐。","transport":"步行串联","tag":"商圈老街"},{"time":"18:45","title":"杜甫江阁看亮灯 + 跨年硬菜 + 错峰回酒店","detail":"江边看15分钟即进暖和餐厅吃剁椒鱼头/蛙锅；五一广场无官方倒计时、橘子洲无烟花，21:30前乘地铁回酒店暖和跨年。","transport":"2号线湘江中路站返酒店","tag":"跨年"}]},"2027-01-01":{"theme":"湖南博物院全室内避雨深度游（元旦小雨 · 延时至20:00）","rain":"全天已按室内防雨设计；若未约到湖南博物院，无缝替换为「长沙博物馆 + 谢子龙影像艺术馆」。","blocks":[{"time":"10:00","title":"湖南博物院（马王堆汉墓核心陈列）","detail":"元旦湿冷小雨最佳室内主线！留足2.5–3小时看素纱单衣与辛追夫人；1.1特别延时至20:00并加放17:00–19:00共5000名额。","transport":"6号线湘雅医院站或烈士公园南门步行","tag":"博物馆"},{"time":"13:15","title":"室内暖胃蒸菜/湘菜午饭 + 买伴手礼","detail":"喝热汤驱寒，顺路买墨茉点心局、黑色经典或茶颜伴手礼。","transport":"地铁直达商场，少淋雨","tag":"午饭"},{"time":"15:15","title":"长沙博物馆 / 室内咖啡馆悠闲收尾","detail":"不冒雨硬逛户外，看展或找家暖和咖啡馆整理照片。","transport":"地铁1/2号线串联","tag":"室内"}]},"2027-01-02":{"theme":"谢子龙影像艺术馆 + 李自健美术馆（上午防雨夹雪全室内）","rain":"若上午雨夹雪较大，取消洋湖远行改为五一商圈/万家丽室内早午餐与逛吃。","blocks":[{"time":"10:00","title":"谢子龙影像艺术馆 \u0026 李自健美术馆","detail":"洋湖片区两馆相邻，纯室内高颜值大空间，穿防滑鞋，完全不怕雨夹雪。","transport":"地铁3号线洋湖湿地站","tag":"艺术馆"},{"time":"13:00","title":"洋湖或五一商圈暖胃湘菜午餐","detail":"吃顿地道热菜补能量，顺路补齐特产。","transport":"地铁返回市区","tag":"午饭"},{"time":"15:00","title":"错峰补逛未去景点或回酒店歇脚","detail":"若下午转晴不结冰，可去湘江风光带散步。","transport":"地铁2号线","tag":"机动"}]},"2027-01-03":{"theme":"放晴收尾 · 补刷岳麓山/橘子洲或慢逛老街","rain":"天气转晴回暖，把前几天因雨错过的户外景点补齐。","blocks":[{"time":"09:30","title":"岳麓山 / 橘子洲补卡 或 烈士公园晨逛","detail":"1月3日逐步放晴，适合补拍江景。","transport":"地铁2/4号线","tag":"户外"},{"time":"12:30","title":"告别湘菜正餐 + 买手信","detail":"把没吃够的米粉、小炒肉一次收官。","transport":"地铁2号线沿线","tag":"午饭"}]},"2027-01-04":{"theme":"周一错峰收尾 · 悠闲早午餐后返穗","rain":"多云转晴，错峰几乎免排队。","blocks":[{"time":"09:30","title":"退房寄存行李 + 潮宗街/米粉慢早午餐","detail":"周一工作日游客骤减，拍照吃饭极舒服。","transport":"地铁1/2号线","tag":"休闲"}]}},"presets":[{"name":"12.29–1.1（玩满3天·推荐）","outDate":"2026-12-29","inDate":"2027-01-01"},{"name":"12.30–1.2（深度4天）","outDate":"2026-12-30","inDate":"2027-01-02"},{"name":"12.30–1.1（3天2晚最省）","outDate":"2026-12-30","inDate":"2027-01-01"},{"name":"12.31–1.2（只请1天假）","outDate":"2026-12-31","inDate":"2027-01-02"},{"name":"12.31–1.3（完全不请假）","outDate":"2026-12-31","inDate":"2027-01-03"}],"checklist":[{"group":"交通订票","text":"在铁路12306（或对应航空平台）确认自选日期的去返程余票并出票"},{"group":"酒店锁定","text":"核对跨年夜（12.31）房态、每晚实价与最晚免费取消截止日"},{"group":"景点预约","text":"微信服务号「湖南博物院」预约（2027.1.1元旦延时至20:00并加放17:00–19:00名额）"},{"group":"景点预约","text":"公众号「岳麓山 橘子洲旅游区」分别实名预约岳麓山与橘子洲门票"},{"group":"防寒防雨","text":"防风羽绒服/冲锋衣 + 围巾手套 + 晴雨伞 + 防水防滑鞋"},{"group":"随身证件","text":"两人身份证原件（高铁/机场/酒店/博物院/橘子洲全需刷证）+ 充电宝"}]}</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('wizardData').textContent);
+const STORE_KEY = 'cs_ny_online_wizard_v1';
+const ALL_DATES = Object.keys(D.weather).sort();
+
+const defaultState = {
+  step: 1,
+  outDate: '2026-12-29',
+  inDate: '2027-01-01',
+  outId: '1229-G6130',
+  inId: '0101-G3785',
+  modeFilter: 'all',
+  hotelId: 'hanting-yingbin',
+  people: 2,
+  cap: 3500,
+  food: 125,
+  localPerDay: 25,
+  ticketPerPerson: 40,
+  bufferPct: 8,
+  customHotelRates: {},
+  customLegPrices: {},
+  checked: {}
+};
+
+function b64urlEncode(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for(const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(s){
+  let b64 = s.replace(/-/g,'+').replace(/_/g,'/');
+  while(b64.length % 4) b64 += '=';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+let loadedFromShare = false;
+function loadState(){
+  const base = JSON.parse(JSON.stringify(defaultState));
+  try{
+    const saved = localStorage.getItem(STORE_KEY);
+    if(saved) Object.assign(base, JSON.parse(saved));
+  }catch(_){}
+  try{
+    const params = new URLSearchParams(location.search);
+    const cfg = params.get('cfg');
+    if(cfg){
+      const parsed = JSON.parse(b64urlDecode(cfg));
+      if(parsed && typeof parsed === 'object'){
+        Object.assign(base, parsed);
+        loadedFromShare = true;
+      }
+    }
+  }catch(_){}
+  const hm = location.hash.match(/step=([1-4])/);
+  if(hm) base.step = Number(hm[1]);
+  return base;
+}
+
+let S = loadState();
+function save(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(_){} }
+
+const $ = id => document.getElementById(id);
+const fmt = n => '¥' + Number(n).toLocaleString('zh-CN', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+
+let toastTimer = null;
+function showToast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function el(tag, cls, ...children){
+  const n = document.createElement(tag);
+  if(cls) n.className = cls;
+  for(const c of children){
+    if(c == null) continue;
+    n.append(typeof c === 'string' || typeof c === 'number' ? document.createTextNode(String(c)) : c);
+  }
+  return n;
+}
+
+function getDateRange(a, b){
+  const i1 = ALL_DATES.indexOf(a), i2 = ALL_DATES.indexOf(b);
+  return (i1 >= 0 && i2 > i1) ? ALL_DATES.slice(i1, i2 + 1) : [];
+}
+
+function ensureValidSelections(){
+  const outDates = Object.keys(D.outbound).sort();
+  if(!outDates.includes(S.outDate)) S.outDate = outDates[0];
+  const validInDates = Object.keys(D.inbound).sort().filter(d => d > S.outDate);
+  if(!validInDates.includes(S.inDate)) S.inDate = validInDates[0];
+
+  const outList = D.outbound[S.outDate] || [];
+  if(!outList.some(x => x.id === S.outId)) S.outId = outList[0].id;
+  const inList = D.inbound[S.inDate] || [];
+  if(!inList.some(x => x.id === S.inId)) S.inId = inList[0].id;
+  if(!D.hotels.some(h => h.id === S.hotelId)) S.hotelId = D.hotels[0].id;
+}
+
+function getOutLeg(){ return (D.outbound[S.outDate] || []).find(x => x.id === S.outId) || D.outbound[S.outDate][0]; }
+function getInLeg(){ return (D.inbound[S.inDate] || []).find(x => x.id === S.inId) || D.inbound[S.inDate][0]; }
+function getHotel(){ return D.hotels.find(h => h.id === S.hotelId) || D.hotels[0]; }
+
+function legPrice(leg){
+  const c = S.customLegPrices[leg.id];
+  return (c !== undefined && c !== '') ? (Number(c) || 0) : (Number(leg.base) + Number(leg.tax));
+}
+
+function calcNightRate(hotel, dateStr){
+  const key = hotel.id + '_' + dateStr;
+  if(S.customHotelRates[key] !== undefined && S.customHotelRates[key] !== '') return Number(S.customHotelRates[key]) || 0;
+  return Math.round((hotel.baseRate * D.weather[dateStr].rateFactor) / 5) * 5;
+}
+
+function compute(){
+  ensureValidSelections();
+  const outLeg = getOutLeg(), inLeg = getInLeg(), hotel = getHotel();
+  const range = getDateRange(S.outDate, S.inDate);
+  const nights = range.slice(0, -1);
+  const playDates = outLeg.evening ? range.slice(1) : range;
+  const playDays = playDates.length;
+  const people = Math.max(1, Number(S.people) || 2);
+
+  const outUnit = legPrice(outLeg), inUnit = legPrice(inLeg);
+  const transportTotal = (outUnit + inUnit) * people;
+  const taxOnlyTotal = (Number(outLeg.tax) + Number(inLeg.tax)) * people;
+
+  const hotelNights = nights.map(d => ({date: d, info: D.weather[d], rate: calcNightRate(hotel, d)}));
+  const hotelTotal = hotelNights.reduce((a, b) => a + b.rate, 0);
+  const foodTotal = (Number(S.food) || 0) * people * playDays;
+  const localTotal = (Number(S.localPerDay) || 0) * people * playDays;
+  const ticketTotal = (Number(S.ticketPerPerson) || 0) * people;
+  const subtotal = transportTotal + hotelTotal + foodTotal + localTotal + ticketTotal;
+  const buffer = Math.round(subtotal * (Number(S.bufferPct) || 0)) / 100;
+  const grand = Math.round((subtotal + buffer) * 100) / 100;
+  const perPerson = Math.round((grand / people) * 100) / 100;
+  const bigTwoPct = grand > 0 ? Math.round(((transportTotal + hotelTotal) / grand) * 1000) / 10 : 0;
+  const diffCap = Math.round((grand - (Number(S.cap) || 3500)) * 100) / 100;
+
+  return {outLeg, inLeg, hotel, range, nights, playDates, playDays, people, outUnit, inUnit, transportTotal, taxOnlyTotal, hotelNights, hotelTotal, foodTotal, localTotal, ticketTotal, subtotal, buffer, grand, perPerson, bigTwoPct, diffCap};
+}
+
+function buildShareUrl(){
+  const payload = {
+    step: 4,
+    outDate: S.outDate, inDate: S.inDate, outId: S.outId, inId: S.inId,
+    hotelId: S.hotelId, people: S.people, cap: S.cap, food: S.food,
+    localPerDay: S.localPerDay, ticketPerPerson: S.ticketPerPerson, bufferPct: S.bufferPct,
+    customHotelRates: S.customHotelRates, customLegPrices: S.customLegPrices
+  };
+  const base = location.origin + location.pathname;
+  return base + '?cfg=' + encodeURIComponent(b64urlEncode(JSON.stringify(payload)));
+}
+
+async function copyShareUrl(){
+  const url = buildShareUrl();
+  try{
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      await navigator.clipboard.writeText(url);
+      showToast('✓ 已复制分享链接！发微信给同行人即可直接还原你的选择');
+      return;
+    }
+  }catch(_){}
+  const ta = document.createElement('textarea');
+  ta.value = url; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); showToast('✓ 已复制分享链接！发给同行人即可还原方案'); }
+  catch(_){ prompt('请长按复制下方分享链接：', url); }
+  ta.remove();
+}
+
+function wmoToText(code){
+  if(code === 0) return {desc: '晴朗', tone: 'good'};
+  if(code <= 2) return {desc: '晴间多云', tone: 'good'};
+  if(code === 3) return {desc: '多云转阴', tone: 'good'};
+  if(code === 45 || code === 48) return {desc: '有雾', tone: 'warn'};
+  if(code >= 51 && code <= 65) return {desc: '阴天有雨 · 湿冷', tone: 'info'};
+  if(code >= 66 && code <= 77) return {desc: '雨夹雪/降雪 · 防滑', tone: 'warn'};
+  if(code >= 80 && code <= 82) return {desc: '阵雨 · 备雨具', tone: 'info'};
+  if(code >= 85 && code <= 86) return {desc: '阵雪 · 注意防滑', tone: 'warn'};
+  return {desc: '多云', tone: 'good'};
+}
+
+async function refreshWeather(manual = false){
+  const badge = $('onlineBadge');
+  if(manual) badge.textContent = '广州 ⇄ 长沙 · 正在刷新长沙实时天气…';
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=28.2282&longitude=112.9388&daily=weathercode,temperature_2m_max,temperature_2m_min&timezone=Asia%2FShanghai&forecast_days=10';
+    const res = await fetch(url, {signal: ctrl.signal});
+    clearTimeout(timer);
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    const times = (json.daily && json.daily.time) || [];
+    let updated = 0;
+    times.forEach((d, idx) => {
+      if(!D.weather[d]) return;
+      const tmin = Math.round(json.daily.temperature_2m_min[idx]);
+      const tmax = Math.round(json.daily.temperature_2m_max[idx]);
+      const mapped = wmoToText(json.daily.weathercode[idx]);
+      D.weather[d].temp = `${tmin}–${tmax}℃`;
+      D.weather[d].desc = `${mapped.desc}（实时预报）`;
+      D.weather[d].tone = mapped.tone;
+      updated++;
+    });
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    if(updated > 0){
+      badge.textContent = `🟢 在线已同步长沙实时天气（更新于 ${hhmm}，覆盖 ${updated} 天）· 支持离线使用`;
+      if(manual) showToast(`✓ 已刷新长沙最新 ${updated} 天天气预报`);
+      render();
+    } else {
+      badge.textContent = '🟢 在线运行中 · 当前使用内置元旦专报天气（支持 PWA 离线）';
+    }
+  }catch(_){
+    badge.textContent = '🟠 离线/兜底模式（使用内置长沙气象专报，全部功能离线可用）';
+    if(manual) showToast('当前网络无法连接天气接口，已保留内置预报');
+  }
+}
+
+function makeLinks(depDate, retDate){
+  const ds = depDate.replace(/-/g,'').slice(2), rs = retDate.replace(/-/g,'').slice(2);
+  return [
+    ['铁路12306（高铁）', 'https://kyfw.12306.cn/otn/leftTicket/init'],
+    ['携程机票', `https://flights.ctrip.com/online/list/round-can-csx?depdate=${depDate}_${retDate}&cabin=Y_S_C_F`],
+    ['飞猪机票', `https://sjipiao.fliggy.com/flight_search_result.htm?searchBy=1277&_input_charset=utf-8&tripType=1&depCity=CAN&arrCity=CSX&depDate=${depDate}&depCityName=%E5%B9%BF%E5%B7%9E&arrCityName=%E9%95%BF%E6%B2%99&arrDate=${retDate}`],
+    ['去哪儿', `https://m.flight.qunar.com/ncs/page/flightlist?depCity=%E5%B9%BF%E5%B7%9E&arrCity=%E9%95%BF%E6%B2%99&goDate=${depDate}&child=0&baby=0&cabinType=0&backDate=${retDate}`],
+    ['同程去程', `https://m.ly.com/travel/flight/CAN-CSX?date=${depDate}`],
+    ['同程返程', `https://m.ly.com/travel/flight/CSX-CAN?date=${retDate}`],
+    ['Google Flights', `https://www.google.com/travel/flights?q=Flights+from+CAN+to+CSX+on+${depDate}+returning+${retDate}&curr=CNY&hl=zh-CN`]
+  ];
+}
+
+function buildIcs(C){
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//TravelPlanner//ChangshaOnline//CN', 'CALSCALE:GREGORIAN'];
+  const esc = s => String(s || '').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  let i = 1;
+  function ev(dateStr, hhmm, sum, desc, alarm){
+    const dt = dateStr.replace(/-/g,'') + 'T' + hhmm.replace(':','') + '00';
+    lines.push('BEGIN:VEVENT','UID:cso-'+(i++)+'-'+dt+'@tp','DTSTAMP:20261228T100000Z','DTSTART:'+dt,'SUMMARY:'+esc(sum));
+    if(desc) lines.push('DESCRIPTION:'+esc(desc));
+    if(alarm) lines.push('BEGIN:VALARM','TRIGGER:'+alarm,'ACTION:DISPLAY','DESCRIPTION:'+esc(sum),'END:VALARM');
+    lines.push('END:VEVENT');
+  }
+  ev(S.outDate, C.outLeg.dep, `去程 ${C.outLeg.mode} ${C.outLeg.code} (${C.outLeg.from}→${C.outLeg.to})`, C.outLeg.note, C.outLeg.mode==='飞机'?'-PT3H':'-PT90M');
+  ev(S.inDate, C.inLeg.dep, `返程 ${C.inLeg.mode} ${C.inLeg.code} (${C.inLeg.from}→${C.inLeg.to})`, C.inLeg.note, C.inLeg.mode==='飞机'?'-PT3H':'-PT90M');
+  ev(S.outDate, '14:00', `入住提醒：${C.hotel.name}`, `${C.hotel.area} · 共${C.nights.length}晚，出发前核对最晚免费取消时间`, '-PT24H');
+  if(C.playDates.includes('2027-01-01')){
+    ev('2027-01-01', '10:00', '湖南博物院（元旦延时开放至20:00）', '提前5天实名预约，室内避雨核心', '-PT2H');
+  }
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n') + '\r\n';
+}
+
+function downloadFile(name, content, type){
+  const blob = new Blob([content], {type});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 200);
+}
+
+function goStep(n){
+  S.step = n; save(); render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderTopAndStepper(C){
+  const capPill = C.diffCap > 0
+    ? el('span', 'pill over', `预估 ${fmt(C.grand)}（超¥${S.cap}预算 +${fmt(C.diffCap)}）`)
+    : el('span', 'pill ok', `预估 ${fmt(C.grand)}（低于¥${S.cap}预算 余${fmt(-C.diffCap)}）`);
+
+  $('liveSummary').replaceChildren(
+    el('span', 'pill', `📅 ${D.weather[S.outDate].short} → ${D.weather[S.inDate].short}（住${C.nights.length}晚 · 玩${C.playDays}天）`),
+    el('span', 'pill', `🚄 ${C.outLeg.code}去 / ${C.inLeg.code}回`),
+    el('span', 'pill', `🏨 ${C.hotel.name.slice(0, 14)}…`),
+    capPill
+  );
+
+  if(loadedFromShare){
+    const sb = $('shareBanner');
+    sb.hidden = false;
+    sb.textContent = '🔗 已自动还原分享链接中的旅行搭配！你可以继续修改任意一步，改完再点右上角「复制分享链接」发回给同行人。';
+  }
+
+  const stepsMeta = [
+    {n: 1, num: '第 1 步', ttl: '选出发与返程日期'},
+    {n: 2, num: '第 2 步', ttl: '选高铁 / 飞机时间'},
+    {n: 3, num: '第 3 步', ttl: '选酒店与每晚价格'},
+    {n: 4, num: '第 4 步', ttl: '看专属行程与预算'}
+  ];
+  $('stepper').replaceChildren(...stepsMeta.map(m => {
+    const cls = 'stepBtn' + (S.step === m.n ? ' current' : (S.step > m.n ? ' done' : ''));
+    const b = el('button', cls, el('span', 'num', (S.step > m.n ? '✓ ' : '') + m.num), el('span', 'ttl', m.ttl));
+    b.type = 'button';
+    b.onclick = () => goStep(m.n);
+    return b;
+  }));
+}
+
+function renderStep1(C){
+  const presets = el('div', 'row', ...D.presets.map(p => {
+    const active = S.outDate === p.outDate && S.inDate === p.inDate;
+    const b = el('button', 'chip' + (active ? ' active' : ''), p.name);
+    b.type = 'button';
+    b.onclick = () => { S.outDate = p.outDate; S.inDate = p.inDate; ensureValidSelections(); save(); render(); };
+    return b;
+  }));
+
+  const outCards = Object.keys(D.outbound).sort().map(d => {
+    const w = D.weather[d];
+    const sel = S.outDate === d;
+    const c = el('button', 'pickCard' + (sel ? ' selected' : ''),
+      el('div', 'spread', el('strong', '', `${w.short} ${w.week}`), el('span', 'badge ' + w.tone, w.temp)),
+      el('div', 'dim', w.desc),
+      el('div', 'dim', `当晚房态：${w.nightType}`)
+    );
+    c.type = 'button';
+    c.onclick = () => { S.outDate = d; ensureValidSelections(); save(); render(); };
+    return c;
+  });
+
+  const inCards = Object.keys(D.inbound).sort().map(d => {
+    const w = D.weather[d];
+    const disabled = d <= S.outDate;
+    const sel = S.inDate === d;
+    const c = el('button', 'pickCard' + (sel ? ' selected' : '') + (disabled ? ' disabled' : ''),
+      el('div', 'spread', el('strong', '', `${w.short} ${w.week}`), el('span', 'badge ' + w.tone, w.temp)),
+      el('div', 'dim', w.desc),
+      el('div', 'dim', d === '2027-01-03' ? '⚠️ 返程最高峰，票源紧' : '返程顺畅')
+    );
+    c.type = 'button';
+    if(!disabled) c.onclick = () => { S.inDate = d; ensureValidSelections(); save(); render(); };
+    return c;
+  });
+
+  const peopleInp = el('input'); peopleInp.type = 'number'; peopleInp.min = 1; peopleInp.max = 10; peopleInp.value = S.people;
+  peopleInp.onchange = () => { S.people = Math.max(1, Number(peopleInp.value) || 2); save(); render(); };
+  const capInp = el('input'); capInp.type = 'number'; capInp.min = 1000; capInp.max = 20000; capInp.step = 100; capInp.value = S.cap;
+  capInp.onchange = () => { S.cap = Math.max(500, Number(capInp.value) || 3500); save(); render(); };
+
+  const includesJan1 = C.range.includes('2027-01-01');
+  const nextBtn = el('button', 'primary', `下一步：挑选 ${D.weather[S.outDate].short} 去 / ${D.weather[S.inDate].short} 返的高铁与飞机 →`);
+  nextBtn.type = 'button'; nextBtn.onclick = () => goStep(2);
+
+  return [
+    el('div', 'card stack',
+      el('div', 'spread', el('h2', '', '第 1 步：先选你的出发与返程日期'), el('span', 'badge good', includesJan1 ? '✓ 包含 1.1 元旦' : '错峰避开 1.1')),
+      el('div', 'dim', '可直接点下方常用日期组合，或者分别点选「出发日期」和「返程日期」自由搭配：'),
+      presets,
+      el('div', 'grid2',
+        el('div', 'stack', el('h3', '', '选择出发日期（广州出发）'), el('div', 'grid2', ...outCards)),
+        el('div', 'stack', el('h3', '', '选择返程日期（离开长沙）'), el('div', 'grid2', ...inCards))
+      ),
+      el('div', 'grid2',
+        el('label', '', '同行人数', peopleInp),
+        el('label', '', '目标总预算上限（元）', capInp)
+      ),
+      el('div', 'alertBox', `已选：${D.weather[S.outDate].label} 出发 → ${D.weather[S.inDate].label} 返回，共住 ${C.nights.length} 晚。如果下一步选晚班车（如 12.29 晚 19:20 出发），就能完全不占白天、玩满 ${C.nights.length} 个完整白天！`),
+      el('div', 'navFoot', el('span', 'dim', '第 1 / 4 步'), nextBtn)
+    )
+  ];
+}
+
+function renderStep2(C){
+  const links = makeLinks(S.outDate, S.inDate).map(([name, url]) => {
+    const a = el('a', 'btn', name + ' ↗');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    return a;
+  });
+
+  const filters = el('div', 'row',
+    ...[['all', '全部（高铁 + 飞机）'], ['高铁', '只看高铁（0机建燃油）'], ['飞机', '只看飞机（已含¥130税）']].map(([k, txt]) => {
+      const b = el('button', 'chip' + (S.modeFilter === k ? ' active' : ''), txt);
+      b.type = 'button'; b.onclick = () => { S.modeFilter = k; save(); render(); };
+      return b;
+    })
+  );
+
+  function buildLegGrid(list, selectedId, onPick){
+    const shown = list.filter(x => S.modeFilter === 'all' || x.mode === S.modeFilter);
+    return el('div', 'grid2', ...shown.map(item => {
+      const unit = item.base + item.tax;
+      const sel = item.id === selectedId;
+      const c = el('button', 'pickCard' + (sel ? ' selected' : ''),
+        el('div', 'spread',
+          el('div', 'row', el('span', 'badge ' + (item.mode === '高铁' ? 'good' : 'info'), item.mode), el('strong', '', item.code), el('span', 'badge warn', item.tag)),
+          el('strong', '', `¥${unit}/人`)
+        ),
+        el('div', 'spread',
+          el('strong', '', `${item.dep} ${item.from} → ${item.arr} ${item.to}`),
+          el('span', 'dim', item.dur)
+        ),
+        el('div', 'dim', item.tax > 0 ? `裸票¥${item.base} + 机建燃油¥${item.tax} · ${C.people}人小计 ${fmt(unit*C.people)}` : `二等座 0 机建燃油 · ${C.people}人小计 ${fmt(unit*C.people)}`),
+        el('div', 'dim', item.note)
+      );
+      c.type = 'button';
+      c.onclick = () => { onPick(item.id); save(); render(); };
+      return c;
+    }));
+  }
+
+  const prevBtn = el('button', '', '← 上一步：改日期'); prevBtn.type = 'button'; prevBtn.onclick = () => goStep(1);
+  const nextBtn = el('button', 'primary', `下一步：挑酒店（共 ${C.nights.length} 晚）→`); nextBtn.type = 'button'; nextBtn.onclick = () => goStep(3);
+
+  return [
+    el('div', 'card stack',
+      el('div', 'spread', el('h2', '', `第 2 步：挑选高铁或飞机班次（${D.weather[S.outDate].short} 去 / ${D.weather[S.inDate].short} 返）`), filters),
+      el('div', 'dim', '注：国内 800km 以下机票（含广州⇄长沙）自 2026-12-05 起固定另收 ¥50 机建 + ¥80 燃油 = ¥130/人/段，下方飞机价格已全部算入！点选心仪的去程和返程卡片即可：'),
+      el('h3', '', `去程可选班次 · ${D.weather[S.outDate].label}（广州 → 长沙）`),
+      buildLegGrid(D.outbound[S.outDate] || [], S.outId, id => { S.outId = id; }),
+      el('h3', '', `返程可选班次 · ${D.weather[S.inDate].label}（长沙 → 广州）`),
+      buildLegGrid(D.inbound[S.inDate] || [], S.inId, id => { S.inId = id; }),
+      el('div', 'card',
+        el('div', 'dim', `想查 ${S.outDate} 去 / ${S.inDate} 返 的实时余票？一键直达各平台：`),
+        el('div', 'row', ...links)
+      ),
+      el('div', 'navFoot', prevBtn, nextBtn)
+    )
+  ];
+}
+
+function renderStep3(C){
+  const hotelCards = D.hotels.map(h => {
+    const sel = S.hotelId === h.id;
+    const sum = C.nights.reduce((a, d) => a + calcNightRate(h, d), 0);
+    const breakdown = C.nights.map(d => `${D.weather[d].short} ¥${calcNightRate(h, d)}`).join(' + ');
+    const c = el('button', 'pickCard' + (sel ? ' selected' : ''),
+      el('div', 'spread', el('strong', '', h.name), el('span', 'badge ' + (h.id === 'wuyi-core' ? 'warn' : 'good'), h.badge)),
+      el('div', 'spread', el('span', 'dim', `${h.area} · ${h.metro}`), el('strong', '', `${C.nights.length}晚合计 ${fmt(sum)}`)),
+      el('div', 'dim', `逐晚估算：${breakdown}`),
+      el('div', 'dim', h.pros),
+      el('div', 'dim', `早餐：${h.breakfast} ｜ 电话/查询：${h.phone}`)
+    );
+    c.type = 'button';
+    c.onclick = () => { S.hotelId = h.id; save(); render(); };
+    return c;
+  });
+
+  const nightRows = C.hotelNights.map(hn => {
+    const key = C.hotel.id + '_' + hn.date;
+    const inp = el('input', 'miniInput'); inp.type = 'number'; inp.value = hn.rate;
+    inp.onchange = () => { S.customHotelRates[key] = Number(inp.value); save(); render(); };
+    return el('tr', '',
+      el('td', '', hn.info.label),
+      el('td', '', el('span', 'badge ' + (hn.info.nightType.includes('跨年') ? 'bad' : hn.info.nightType.includes('假日') ? 'warn' : 'good'), hn.info.nightType)),
+      el('td', '', C.hotel.name),
+      el('td', '', inp)
+    );
+  });
+
+  const prevBtn = el('button', '', '← 上一步：改高铁/飞机'); prevBtn.type = 'button'; prevBtn.onclick = () => goStep(2);
+  const nextBtn = el('button', 'primary', '完成定制：生成我的专属行程安排与总预算 →'); nextBtn.type = 'button'; nextBtn.onclick = () => goStep(4);
+
+  return [
+    el('div', 'card stack',
+      el('div', 'spread', el('h2', '', `第 3 步：选择酒店与片区（共住 ${C.nights.length} 晚，1 间房）`), el('span', 'badge info', `当前所选 ${C.nights.length} 晚合计 ${fmt(C.hotelTotal)}`)),
+      el('div', 'dim', '跨年夜（12月31日）五一核心区普遍暴涨 2–4 倍，选地铁2号线沿线既省钱又直达全部景点。点选一家酒店，下方还可直接改成你在携程/美团看到的实际每晚房价：'),
+      el('div', 'grid2', ...hotelCards),
+      el('div', 'stack',
+        el('h3', '', `微调「${C.hotel.name}」每晚实价（可选）`),
+        el('div', 'tableWrap', el('table', '',
+          el('thead', '', el('tr', '', el('th','','入住日期'), el('th','','时段属性'), el('th','','已选酒店'), el('th','','每晚实付(元)'))),
+          el('tbody', '', ...nightRows)
+        ))
+      ),
+      el('div', 'navFoot', prevBtn, nextBtn)
+    )
+  ];
+}
+
+function renderStep4(C){
+  const total = Math.max(C.grand, 1);
+  const segs = [
+    {name: '往返大交通', val: C.transportTotal, color: '#0b7285'},
+    {name: `${C.nights.length}晚酒店`, val: C.hotelTotal, color: '#006755'},
+    {name: '大致吃喝', val: C.foodTotal, color: '#e67700'},
+    {name: '市内交通/门票', val: C.localTotal + C.ticketTotal, color: '#6c757d'},
+    {name: `备用金(${S.bufferPct}%)`, val: C.buffer, color: '#c92a2a'}
+  ];
+  const bar = el('div', 'bar', ...segs.map(g => {
+    const sp = el('span'); sp.style.width = (g.val*100/total).toFixed(2)+'%'; sp.style.background = g.color; return sp;
+  }));
+  const legend = el('div', 'legend', ...segs.map(g => {
+    const dot = el('span', 'dot'); dot.style.background = g.color;
+    return el('span', '', dot, `${g.name} ${fmt(g.val)} (${(g.val*100/total).toFixed(1)}%)`);
+  }));
+
+  const foodRange = el('input'); foodRange.type = 'range'; foodRange.min = 70; foodRange.max = 220; foodRange.step = 5; foodRange.value = S.food;
+  foodRange.oninput = () => { S.food = Number(foodRange.value); save(); render(); };
+  const localInp = el('input'); localInp.type = 'number'; localInp.value = S.localPerDay; localInp.min = 0; localInp.max = 200;
+  localInp.onchange = () => { S.localPerDay = Number(localInp.value) || 0; save(); render(); };
+  const tickInp = el('input'); tickInp.type = 'number'; tickInp.value = S.ticketPerPerson; tickInp.min = 0; tickInp.max = 500;
+  tickInp.onchange = () => { S.ticketPerPerson = Number(tickInp.value) || 0; save(); render(); };
+  const bufInp = el('input'); bufInp.type = 'number'; bufInp.value = S.bufferPct; bufInp.min = 0; bufInp.max = 25;
+  bufInp.onchange = () => { S.bufferPct = Number(bufInp.value) || 0; save(); render(); };
+
+  const tRows = [C.outLeg, C.inLeg].map((leg, i) => {
+    const inp = el('input', 'miniInput'); inp.type = 'number'; inp.value = legPrice(leg);
+    inp.onchange = () => { S.customLegPrices[leg.id] = Number(inp.value); save(); render(); };
+    return el('tr', '',
+      el('td', '', i===0 ? '去程' : '返程'),
+      el('td', '', `${i===0 ? S.outDate : S.inDate} · [${leg.mode}] ${leg.code}`),
+      el('td', '', `${leg.dep}→${leg.arr}`),
+      el('td', '', leg.tax>0 ? `含机建燃油¥${leg.tax}` : '0机建燃油'),
+      el('td', '', inp),
+      el('td', '', el('strong', '', fmt(legPrice(leg)*C.people)))
+    );
+  });
+
+  const btnShare2 = el('button', '', '🔗 复制链接发同行人');
+  btnShare2.type = 'button'; btnShare2.onclick = copyShareUrl;
+  const btnIcs = el('button', 'primary', '↓ 下载专属日历提醒 .ics');
+  btnIcs.type = 'button';
+  btnIcs.onclick = () => downloadFile(`长沙定制行程-${S.outDate}至${S.inDate}.ics`, buildIcs(C), 'text/calendar');
+  const btnJson = el('button', '', '导出预算 JSON');
+  btnJson.type = 'button';
+  btnJson.onclick = () => downloadFile(`changsha-custom-${S.outDate}-to-${S.inDate}.json`, JSON.stringify({state: S, summary: C}, null, 2), 'application/json');
+
+  const dayCards = [];
+  if(C.outLeg.evening){
+    dayCards.push(el('div', 'card',
+      el('div', 'spread', el('h3', '', `前晚出发 · ${D.weather[S.outDate].label}`), el('span', 'badge good', '不占白天时间')),
+      el('p', 'dim', `乘 ${C.outLeg.mode} ${C.outLeg.code}（${C.outLeg.dep} ${C.outLeg.from} → ${C.outLeg.arr} ${C.outLeg.to}），落地直接前往「${C.hotel.name}」入住睡饱！`)
+    ));
+  }
+  C.playDates.forEach((d, idx) => {
+    const w = D.weather[d];
+    const plan = D.dayPlans[d] || {theme: '自由漫步与美食探索', rain: '随时进商圈室内逛吃', blocks: []};
+    const steps = [];
+    if(idx === 0 && !C.outLeg.evening){
+      steps.push(el('div', 'timelineRow', el('b', '', C.outLeg.dep), el('div', '', el('strong', '', `去程 ${C.outLeg.mode} ${C.outLeg.code} → ${C.outLeg.arr} 抵达长沙`), el('div', 'dim', `先去「${C.hotel.name}」寄存行李，吃碗热米粉开玩`))));
+    }
+    for(const b of plan.blocks){
+      steps.push(el('div', 'timelineRow',
+        el('b', '', b.time),
+        el('div', '', el('div', 'row', el('strong', '', b.title), el('span', 'badge info', b.tag)), el('div', 'dim', b.detail), b.transport ? el('div', 'dim', '↳ ' + b.transport) : null)
+      ));
+    }
+    if(d === S.inDate){
+      steps.push(el('div', 'timelineRow', el('b', '', C.inLeg.dep), el('div', '', el('strong', '', `返程 ${C.inLeg.mode} ${C.inLeg.code} → ${C.inLeg.arr} 回到广州`), el('div', 'dim', `提前 1.5 小时回「${C.hotel.name}」取行李赴 ${C.inLeg.from}`))));
+    }
+    dayCards.push(el('div', 'card dayCard stack',
+      el('div', 'spread',
+        el('div', '', el('span', 'badge good', `第 ${idx+1} 天`), ' ', el('strong', '', `${w.label} · ${plan.theme}`)),
+        el('span', 'badge ' + w.tone, `${w.temp} · ${w.desc}`)
+      ),
+      el('div', '', ...steps),
+      el('div', 'rainBox', el('strong', '', '雨天 / 大风 Plan B：'), plan.rain)
+    ));
+  });
+
+  const doneCount = D.checklist.filter((_, i) => S.checked[i]).length;
+  const checkNodes = D.checklist.map((item, i) => {
+    const cb = el('input'); cb.type = 'checkbox'; cb.checked = !!S.checked[i];
+    cb.onchange = () => { S.checked[i] = cb.checked; save(); render(); };
+    return el('label', 'checkItem', cb, el('div', cb.checked ? 'doneText' : '', el('span', 'badge', item.group), ' ', item.text));
+  });
+
+  const prevBtn = el('button', '', '← 返回修改酒店 / 交通 / 日期'); prevBtn.type = 'button'; prevBtn.onclick = () => goStep(3);
+  const btnIcsFoot = el('button', 'primary', '↓ 下载专属日历提醒 .ics');
+  btnIcsFoot.type = 'button';
+  btnIcsFoot.onclick = () => downloadFile(`长沙定制行程-${S.outDate}至${S.inDate}.ics`, buildIcs(C), 'text/calendar');
+
+  return [
+    el('div', 'card stack',
+      el('div', 'spread',
+        el('div', '', el('h2', '', '第 4 步：你的专属预算单 & 行程安排'), el('div', 'dim', `${D.weather[S.outDate].label} → ${D.weather[S.inDate].label} · 住 ${C.nights.length} 晚 · 实玩 ${C.playDays} 个白天 · ${C.people} 人`)),
+        el('div', 'row', btnShare2, btnIcs, btnJson)
+      ),
+      el('div', 'grid4 compact',
+        el('div', 'stat', el('small', 'dim', `预估总花销（含${S.bufferPct}%备用金）`), el('b', '', fmt(C.grand))),
+        el('div', 'stat', el('small', 'dim', '基础实付 / 人均含备用金'), el('b', '', `${fmt(C.subtotal)} / ${fmt(C.perPerson)}`)),
+        el('div', 'stat', el('small', 'dim', '交通 + 酒店占比'), el('b', '', `${C.bigTwoPct}%`)),
+        el('div', 'stat ' + (C.diffCap > 0 ? 'over' : 'ok'), el('small', 'dim', C.diffCap > 0 ? `超¥${S.cap}预算` : `低于¥${S.cap}预算`), el('b', '', C.diffCap > 0 ? '+' + fmt(C.diffCap) : '余 ' + fmt(-C.diffCap)))
+      ),
+      bar, legend,
+      el('div', 'tableWrap', el('table', '',
+        el('thead', '', el('tr', '', el('th','','方向'), el('th','','日期与班次'), el('th','','起降时刻'), el('th','','税费'), el('th','','单人实付(元)'), el('th','',`${C.people}人小计`))),
+        el('tbody', '', ...tRows)
+      )),
+      el('div', 'dim', `已选酒店：${C.hotel.name}（${C.hotel.area}，电话 ${C.hotel.phone}），共 ${C.nights.length} 晚合计 ${fmt(C.hotelTotal)}（可在第 3 步逐晚改实价）。`),
+      el('div', 'grid4',
+        el('label', '', `人均每日吃喝：¥${S.food}（总计 ${fmt(C.foodTotal)}）`, foodRange),
+        el('label', '', '市内交通（元/人/天）', localInp),
+        el('label', '', '门票/观光车（元/人总计）', tickInp),
+        el('label', '', '应急备用金（%）', bufInp)
+      )
+    ),
+    ...dayCards,
+    el('div', 'card stack',
+      el('div', 'spread', el('h2', '', '✅ 行前与旅途打卡清单'), el('span', 'badge good', `${doneCount} / ${D.checklist.length} 已完成`)),
+      el('div', '', ...checkNodes),
+      el('div', 'navFoot', prevBtn, btnIcsFoot)
+    )
+  ];
+}
+
+function render(){
+  const C = compute();
+  renderTopAndStepper(C);
+  let nodes = [];
+  if(S.step === 1) nodes = renderStep1(C);
+  else if(S.step === 2) nodes = renderStep2(C);
+  else if(S.step === 3) nodes = renderStep3(C);
+  else nodes = renderStep4(C);
+  $('stage').replaceChildren(...nodes);
+}
+
+$('btnShare').onclick = copyShareUrl;
+$('btnWeather').onclick = () => refreshWeather(true);
+$('btnReset').onclick = () => {
+  S = JSON.parse(JSON.stringify(defaultState));
+  loadedFromShare = false;
+  $('shareBanner').hidden = true;
+  if(location.search && history.replaceState) history.replaceState({}, '', location.pathname);
+  save(); render(); showToast('已恢复默认推荐搭配');
+};
+
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+render();
+refreshWeather(false);
+</script>
+</body>
+</html>
