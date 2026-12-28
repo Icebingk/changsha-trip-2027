@@ -1,4 +1,4 @@
-const CACHE_NAME = 'changsha-trip-2027-v2';
+const CACHE_NAME = 'changsha-trip-2027-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', event => {
