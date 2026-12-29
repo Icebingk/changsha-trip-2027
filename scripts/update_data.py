@@ -123,7 +123,7 @@ def parse_12306_payload(payload: dict[str, Any], date_str: str, is_out: bool, ma
         um = dur_to_min(dur)
         if not dep or not arr or um > max_dur_min:
             continue
-        m = re.search(r"O(\d{5})", p[39])
+        m = re.search(r"O(\d{5})", p[39]) or re.search(r"F(\d{5})", p[39])
         if not m:
             continue
         price: int | float = round(int(m.group(1)) / 10, 1)

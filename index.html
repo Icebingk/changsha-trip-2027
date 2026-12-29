@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
 <link rel="apple-touch-icon" href="./icon.svg">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-iKSODoY22DbqlFOpq1IcuRFLejLUzWaOcVpM7nFgEtQ='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/ALe0WzHxbFgzQho0E4YWOBBFYxtakGPTNv8s1j/w2c='; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.open-meteo.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>多城自由定制旅行手册 · 选城市日期→高铁/飞机→酒店→预算</title>
 <style>
 :root{--ink:#162e34;--dim:#52676d;--line:#d6e2de;--sea:#006755;--mint:#e3f6ee;--red:#b52b2e;--warn:#9a5b00;--card:#ffffff;--wash:#f3f6f3}
@@ -65,7 +65,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--sea);flex:none}
 .trainRow{width:100%;display:grid;grid-template-columns:72px 1fr auto;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;border:1.5px solid var(--line);background:#fff;text-align:left;min-height:auto}
 .trainRow:hover{border-color:var(--sea);background:#f5fbf8}
 .trainRow.selected{border:2px solid var(--sea);background:#e7f7ef}
-.trainRow.soldout{opacity:.62}
+.trainRow.soldout{background:#fbfcfc}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:650;background:#eef3f1;color:var(--ink)}
 .badge.good{background:#dff5ea;color:#08604d}
 .badge.warn{background:#fff3d6;color:var(--warn)}
@@ -159,8 +159,6 @@ const defaultState = {
   inId: '',
   outTimeFilter: 'all',
   inTimeFilter: 'all',
-  onlyAvail: false,
-  v52Migrated: true,
   sortMode: 'dep',
   stationFilter: 'all',
   query: '',
@@ -205,11 +203,10 @@ function loadState(){
     if(saved){
       const prev = JSON.parse(saved);
       Object.assign(base, prev);
-      if(!prev.v52Migrated){
-        base.onlyAvail = false;
+      if(!prev.v53Migrated){
         base.outTimeFilter = 'all';
         base.inTimeFilter = 'all';
-        base.v52Migrated = true;
+        base.v53Migrated = true;
       }
     }
   }catch(_){}
@@ -827,9 +824,6 @@ function renderStep2(C){
     return a;
   });
 
-  const availCb = el('input'); availCb.type = 'checkbox'; availCb.checked = !!S.onlyAvail;
-  availCb.onchange = () => { S.onlyAvail = availCb.checked; save(); render(); };
-
   const sortSel = el('select', '',
     ...[['dep','按发车最早'],['price','按票价最低'],['dur','按耗时最短']].map(([v,t]) => {
       const o = el('option','',t); o.value = v; if(S.sortMode === v) o.selected = true; return o;
@@ -853,13 +847,11 @@ function renderStep2(C){
     const tfVal = S[tfKey] || 'all';
     const allRails = list.filter(x => x.m === 'G');
     const availRailsCount = allRails.filter(x => x.av).length;
-    const railsInWindow = allRails.filter(x => {
+    const rails = sortItems(allRails.filter(x => {
       if(!matchTimeFilter(x.d, tfVal)) return false;
       if(S.query && !(x.c.toUpperCase().includes(S.query) || x.f.includes(S.query) || x.t.includes(S.query))) return false;
       return true;
-    });
-    const rails = sortItems(railsInWindow.filter(x => !S.onlyAvail || x.av || x.id === selectedId));
-    const hiddenByAvail = railsInWindow.length - rails.length;
+    }));
     const planes = sortItems(list.filter(x => x.m === 'F' && matchTimeFilter(x.d, tfVal)));
 
     const dirTimeBtns = el('div', 'row',
@@ -877,8 +869,8 @@ function renderStep2(C){
       if(item.s === '有') seatBadge = el('span', 'badge good', '有票');
       else if(item.s === '查12306' || item.s === '自填') seatBadge = el('span', 'badge info', item.s);
       else if(item.av) seatBadge = el('span', 'badge warn', `剩${item.s}张`);
-      else if(item.alt) seatBadge = el('span', 'badge info', `二等无·${item.alt}`);
-      else seatBadge = el('span', 'badge', '无票/可候补');
+      else if(item.alt) seatBadge = el('span', 'badge info', `候补 · ${item.alt}`);
+      else seatBadge = el('span', 'badge warn', '可候补');
       const b = el('button', 'trainRow' + (sel ? ' selected' : '') + (!item.av ? ' soldout' : ''),
         el('div', '', el('strong', '', item.c), el('div', 'dim', item.u)),
         el('div', '', el('strong', '', `${item.d} → ${item.a}`), el('div', 'dim', `${item.f} → ${item.t}`)),
@@ -900,12 +892,6 @@ function renderStep2(C){
       return b;
     }
 
-    const showAllBtn = hiddenByAvail > 0 ? (() => {
-      const b = el('button', '', `👀 当前时段另有 ${hiddenByAvail} 趟二等座售罄（可候补/含一等商务座），点此显示全部`);
-      b.type = 'button'; b.onclick = () => { S.onlyAvail = false; save(); render(); };
-      return b;
-    })() : null;
-
     const curItem = list.find(x => x.id === selectedId);
     return el('div', 'subcard stack',
       el('div', 'spread',
@@ -914,16 +900,15 @@ function renderStep2(C){
       ),
       el('div', 'spread',
         dirTimeBtns,
-        el('span', 'dim', '去/返时段互不干扰，点「午 11–17 / 晚 17–24」可直达下午/晚班')
+        el('span', 'dim', '已显示全部车次（含可候补），点「午 11–17 / 晚 17–24」快速切换')
       ),
       el('div', 'gridSplit',
         el('div', 'stack',
           el('div', 'spread',
-            el('span', 'badge good', `🚄 可选高铁/动车（显示 ${rails.length} / 总 ${allRails.length} 趟）`),
-            el('span', 'dim', `二等有票 ${availRailsCount} 趟 · 其余可候补/选一等商务`)
+            el('span', 'badge good', `🚄 全部高铁/动车（当前显示 ${rails.length} / 全天 ${allRails.length} 趟）`),
+            el('span', 'dim', `直接有票 ${availRailsCount} 趟 · 其余均可候补`)
           ),
-          showAllBtn,
-          el('div', 'scrollList', ...(rails.length ? rails.map(trainBtn) : [el('div', 'dim', hiddenByAvail > 0 ? '该时段二等座已售罄，请点上方按钮查看可候补及商务/一等座车次' : '该路线或时段无直达高铁，可选右侧直飞或下方自定义录入')]))
+          el('div', 'scrollList', ...(rails.length ? rails.map(trainBtn) : [el('div', 'dim', '该路线或时段无直达高铁，可选右侧直飞或下方自定义录入')]))
         ),
         el('div', 'stack',
           el('div', 'spread',
@@ -969,7 +954,7 @@ function renderStep2(C){
       el('div', 'spread',
         el('div', '', el('h2', '', `第 2 步：挑选 ${C.origin.name} ⇄ ${C.dest.name} 高铁与飞机`), el('div', 'dim', (ROUTE_LOADING[routeKey()] ? '⏳ 正在按需加载该路线 12306 真实车次…' : `数据按线路按需加载（当前快照：${(ROUTE_CACHE[routeKey()] && ROUTE_CACHE[routeKey()].updated_at) || D.snapshotTime}）· 默认展示全天含候补/商务座车次，去程与返程时段可分别筛选。`)))
       ),
-      el('div', 'row', el('label', 'row', availCb, '仅看二等座有余票'), sortSel, qInp),
+      el('div', 'row', sortSel, qInp),
       renderSplitMode(`去程（${C.origin.name} → ${C.dest.name}）`, S.outDate, getLegsFor(true), S.outId, id => { S.outId = id; }, true),
       renderSplitMode(`返程（${C.dest.name} → ${C.origin.name}）`, S.inDate, getLegsFor(false), S.inId, id => { S.inId = id; }, false),
       el('div', 'subcard stack',
