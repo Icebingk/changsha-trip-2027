@@ -44,22 +44,22 @@ DEFAULT_ROUTES = {
     "CAN-CSX": {
         "out_dates": ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"],
         "in_dates": ["2027-01-01", "2027-01-02", "2027-01-03", "2027-01-04"],
-        "max_dur_min": 280,
+        "max_dur_min": 360,
     },
     "CAN-KWL": {
         "out_dates": ["2026-12-30"],
         "in_dates": ["2027-01-01"],
-        "max_dur_min": 340,
+        "max_dur_min": 360,
     },
     "CAN-SWA": {
         "out_dates": ["2026-12-30"],
         "in_dates": ["2027-01-01"],
-        "max_dur_min": 340,
+        "max_dur_min": 360,
     },
     "CAN-XMN": {
         "out_dates": ["2026-12-30"],
         "in_dates": ["2027-01-01"],
-        "max_dur_min": 340,
+        "max_dur_min": 360,
     },
 }
 
@@ -132,7 +132,7 @@ def parse_12306_payload(payload: dict[str, Any], date_str: str, is_out: bool, ma
         frm = smap.get(p[6], p[6])
         to = smap.get(p[7], p[7])
         seat2 = p[30] or "无"
-        uid = f"{date_str.replace('-','')[-4:]}-{code}-{p[6]}-{dep.replace(':','')}"
+        uid = f"{date_str.replace('-','')[-4:]}-{code}-{p[6]}-{p[7]}-{dep.replace(':','')}"
         if uid in seen:
             continue
         seen.add(uid)
@@ -143,6 +143,14 @@ def parse_12306_payload(payload: dict[str, Any], date_str: str, is_out: bool, ma
             "u": dur_label(dur), "um": um, "f": frm, "t": to,
             "b": price, "x": 0, "s": seat2, "av": 1 if avail else 0,
         }
+        if not avail:
+            alts = []
+            for lbl, idx in (("1等", 31), ("商务", 32), ("无座", 26)):
+                val = p[idx] if len(p) > idx else ""
+                if val not in ("", "无", "--", "*"):
+                    alts.append(f"{lbl}{val}")
+            if alts:
+                item["alt"] = "/".join(alts[:2])
         if is_out and dep_h >= 18:
             item["ev"] = 1
         trains.append(item)
