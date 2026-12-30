@@ -1,8 +1,8 @@
 {
-  "updated_at": "2026-12-30 03:22",
+  "updated_at": "2026-12-30 12:05",
   "routes": {
     "CAN-CSX": {
-      "updated_at": "2026-12-30 03:22",
+      "updated_at": "2026-12-30 12:05",
       "out_dates": [
         "2026-12-29",
         "2026-12-30",
@@ -16,47 +16,47 @@
         "2027-01-03",
         "2027-01-04"
       ],
-      "train_count": 1513,
+      "train_count": 1450,
       "file": "./data/routes/CAN-CSX.json",
       "status": "partial"
     },
     "CAN-KWL": {
-      "updated_at": "2026-12-30 03:22",
+      "updated_at": "2026-12-30 12:05",
       "out_dates": [
         "2026-12-30"
       ],
       "in_dates": [
         "2027-01-01"
       ],
-      "train_count": 149,
+      "train_count": 116,
       "file": "./data/routes/CAN-KWL.json",
       "status": "ok"
     },
     "CAN-SWA": {
-      "updated_at": "2026-12-30 03:22",
+      "updated_at": "2026-12-30 12:05",
       "out_dates": [
         "2026-12-30"
       ],
       "in_dates": [
         "2027-01-01"
       ],
-      "train_count": 264,
+      "train_count": 210,
       "file": "./data/routes/CAN-SWA.json",
       "status": "ok"
     },
     "CAN-XMN": {
-      "updated_at": "2026-12-30 03:22",
+      "updated_at": "2026-12-30 12:05",
       "out_dates": [
         "2026-12-30"
       ],
       "in_dates": [
         "2027-01-01"
       ],
-      "train_count": 68,
+      "train_count": 56,
       "file": "./data/routes/CAN-XMN.json",
       "status": "ok"
     }
   },
-  "last_run_at": "2026-12-30 03:22",
+  "last_run_at": "2026-12-30 12:05",
   "last_run_mode": "live_ok"
 }
