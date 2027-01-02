@@ -1,8 +1,8 @@
 {
-  "updated_at": "2027-01-02 11:59",
+  "updated_at": "2027-01-03 01:40",
   "routes": {
     "CAN-CSX": {
-      "updated_at": "2027-01-02 11:59",
+      "updated_at": "2027-01-03 01:40",
       "out_dates": [
         "2026-12-29",
         "2026-12-30",
@@ -31,7 +31,7 @@
       "train_count": 89,
       "file": "./data/routes/CAN-KWL.json",
       "status": "partial",
-      "last_attempt_at": "2027-01-02 11:59",
+      "last_attempt_at": "2027-01-03 01:40",
       "last_attempt_status": "fallback_preserved"
     },
     "CAN-SWA": {
@@ -45,7 +45,7 @@
       "train_count": 150,
       "file": "./data/routes/CAN-SWA.json",
       "status": "partial",
-      "last_attempt_at": "2027-01-02 11:59",
+      "last_attempt_at": "2027-01-03 01:40",
       "last_attempt_status": "fallback_preserved"
     },
     "CAN-XMN": {
@@ -59,10 +59,10 @@
       "train_count": 37,
       "file": "./data/routes/CAN-XMN.json",
       "status": "partial",
-      "last_attempt_at": "2027-01-02 11:59",
+      "last_attempt_at": "2027-01-03 01:40",
       "last_attempt_status": "fallback_preserved"
     }
   },
-  "last_run_at": "2027-01-02 11:59",
+  "last_run_at": "2027-01-03 01:40",
   "last_run_mode": "live_ok"
 }
